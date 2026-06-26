@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Payment Successful{% endblock %}
+
+{% block content %}
+<section class="result-section success">
+    <div class="result-card animate-up">
+        <div class="result-icon"><i class="fas fa-check-circle"></i></div>
+        <h1>Payment Successful!</h1>
+        <p>Your booking has been confirmed. A confirmation email has been sent to your registered email address.</p>
+        <div class="result-details">
+            <div class="detail-row"><span>Booking ID</span><strong>#KR{{ booking.booking_id }}</strong></div>
+            <div class="detail-row"><span>Guest</span><strong>{{ booking.name }}</strong></div>
+            <div class="detail-row"><span>Room</span><strong>{{ booking.room_name }}</strong></div>
+            <div class="detail-row"><span>Check-in</span><strong>{{ booking.check_in }}</strong></div>
+            <div class="detail-row"><span>Check-out</span><strong>{{ booking.check_out }}</strong></div>
+            <div class="detail-row"><span>Total Paid</span><strong>₹{{ "{:,.2f}".format(booking.total_amount) }}</strong></div>
+            {% if booking.transaction_id %}
+            <div class="detail-row"><span>Transaction ID</span><strong>{{ booking.transaction_id }}</strong></div>
+            {% endif %}
+        </div>
+        <div class="result-actions">
+            <a href="{{ url_for('invoice', booking_id=booking.booking_id) }}" class="btn btn-primary" target="_blank">
+                <i class="fas fa-file-invoice"></i> View Invoice
+            </a>
+            <a href="{{ url_for('index') }}" class="btn btn-outline">Back to Home</a>
+        </div>
+    </div>
+</section>
+{% endblock %}

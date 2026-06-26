@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Testimonials{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+    <div class="page-hero-overlay"></div>
+    <div class="container page-hero-content">
+        <h1>Guest Reviews</h1>
+        <p>What our guests say about their experience</p>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <div class="rating-summary">
+            <div class="rating-big">
+                <span class="rating-number">{{ avg_rating }}</span>
+                <div class="stars">
+                    {% for i in range(5) %}
+                    <i class="fas fa-star{% if i >= avg_rating|int and avg_rating % 1 < 0.5 %}{% endif %}"></i>
+                    {% endfor %}
+                </div>
+                <p>Based on {{ testimonials|length }} reviews</p>
+            </div>
+            <div class="rating-bars">
+                {% for star in [5, 4, 3, 2, 1] %}
+                {% set count = testimonials|selectattr('rating', 'equalto', star)|list|length %}
+                {% set pct = (count / testimonials|length * 100) if testimonials|length > 0 else 0 %}
+                <div class="rating-bar-row">
+                    <span>{{ star }} <i class="fas fa-star"></i></span>
+                    <div class="rating-bar"><div class="rating-bar-fill" style="width: {{ pct }}%"></div></div>
+                    <span>{{ count }}</span>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="testimonials-full-grid">
+            {% for t in testimonials %}
+            <div class="testimonial-card-full animate-on-scroll">
+                <div class="testimonial-header">
+                    <div class="author-avatar large">{{ t.customer_name[0] }}</div>
+                    <div>
+                        <h3>{{ t.customer_name }}</h3>
+                        <div class="stars">
+                            {% for i in range(t.rating) %}<i class="fas fa-star"></i>{% endfor %}
+                            {% for i in range(5 - t.rating) %}<i class="far fa-star"></i>{% endfor %}
+                        </div>
+                    </div>
+                </div>
+                <p class="testimonial-text">"{{ t.review }}"</p>
+                <span class="testimonial-date">{{ t.created_at[:10] if t.created_at else '' }}</span>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}

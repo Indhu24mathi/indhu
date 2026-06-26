@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Invoice #KR{{ booking.booking_id }} - Kumari Residency</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        body { background: #fff; }
+        .invoice-page { max-width: 800px; margin: 40px auto; padding: 40px; border: 2px solid #c9a227; }
+        @media print { .no-print { display: none; } }
+    </style>
+</head>
+<body>
+    <div class="invoice-page">
+        <div class="invoice-header">
+            <div class="invoice-brand">
+                <h1><i class="fas fa-gem"></i> Kumari Residency</h1>
+                <p>Kumari Hills, Ooty, Tamil Nadu 643001</p>
+                <p>info@kumariresidency.com | +91 98765 43210</p>
+            </div>
+            <div class="invoice-meta">
+                <h2>INVOICE</h2>
+                <p><strong>Booking ID:</strong> #KR{{ booking.booking_id }}</p>
+                <p><strong>Date:</strong> {{ booking.created_at[:10] if booking.created_at else 'N/A' }}</p>
+                <p><strong>Payment Status:</strong>
+                    <span class="status-badge status-{{ booking.payment_status or booking.booking_status }}">
+                        {{ (booking.payment_status or booking.booking_status)|title }}
+                    </span>
+                </p>
+            </div>
+        </div>
+
+        <hr class="invoice-divider">
+
+        <div class="invoice-parties">
+            <div>
+                <h3>Bill To</h3>
+                <p><strong>{{ booking.name }}</strong></p>
+                <p>{{ booking.email }}</p>
+                <p>{{ booking.phone or '' }}</p>
+                <p>{{ booking.address or '' }}{% if booking.city %}, {{ booking.city }}{% endif %}</p>
+                <p>{{ booking.state or '' }} {{ booking.country or '' }}</p>
+            </div>
+            <div>
+                <h3>Booking Details</h3>
+                <p><strong>Room:</strong> {{ booking.room_name }} ({{ booking.room_type }})</p>
+                <p><strong>Check-in:</strong> {{ booking.check_in }}</p>
+                <p><strong>Check-out:</strong> {{ booking.check_out }}</p>
+                <p><strong>Nights:</strong> {{ nights }}</p>
+                <p><strong>Rooms:</strong> {{ booking.num_rooms }}</p>
+                <p><strong>Guests:</strong> {{ booking.adults }} Adults, {{ booking.children }} Children</p>
+            </div>
+        </div>
+
+        <table class="invoice-table">
+            <thead>
+                <tr>
+                    <th>Description</th>
+                    <th>Rate</th>
+                    <th>Qty</th>
+                    <th>Amount</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>{{ booking.room_name }} ({{ nights }} night{{ 's' if nights > 1 else '' }})</td>
+                    <td>₹{{ "{:,.2f}".format(booking.price) }}</td>
+                    <td>{{ booking.num_rooms }}</td>
+                    <td>₹{{ "{:,.2f}".format(booking.price * nights * booking.num_rooms) }}</td>
+                </tr>
+                {% if booking.airport_pickup %}
+                <tr><td>Airport Pickup</td><td>₹1,500</td><td>1</td><td>₹1,500.00</td></tr>
+                {% endif %}
+                {% if booking.breakfast %}
+                <tr><td>Breakfast</td><td>₹800</td><td>{{ nights }}</td><td>₹{{ "{:,.2f}".format(800 * nights) }}</td></tr>
+                {% endif %}
+                {% if booking.pool_access %}
+                <tr><td>Pool Access</td><td>₹500</td><td>1</td><td>₹500.00</td></tr>
+                {% endif %}
+                {% if booking.spa_service %}
+                <tr><td>Spa Service</td><td>₹2,500</td><td>1</td><td>₹2,500.00</td></tr>
+                {% endif %}
+                {% if booking.extra_bed %}
+                <tr><td>Extra Bed</td><td>₹1,200</td><td>{{ nights }}</td><td>₹{{ "{:,.2f}".format(1200 * nights) }}</td></tr>
+                {% endif %}
+            </tbody>
+        </table>
+
+        <div class="invoice-totals">
+            <div class="totals-row"><span>Subtotal</span><span>₹{{ "{:,.2f}".format(booking.amount) }}</span></div>
+            <div class="totals-row"><span>GST (18%)</span><span>₹{{ "{:,.2f}".format(booking.gst) }}</span></div>
+            <div class="totals-row total"><span>Total Amount</span><span>₹{{ "{:,.2f}".format(booking.total_amount) }}</span></div>
+        </div>
+
+        {% if booking.payment_method %}
+        <div class="invoice-payment-info">
+            <p><strong>Payment Method:</strong> {{ booking.payment_method|replace('_', ' ')|title }}</p>
+            {% if booking.transaction_id %}
+            <p><strong>Transaction ID:</strong> {{ booking.transaction_id }}</p>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        <div class="invoice-footer">
+            <p>Thank you for choosing Kumari Residency. We look forward to welcoming you!</p>
+        </div>
+
+        <div class="no-print" style="text-align:center;margin-top:30px;">
+            <button onclick="window.print()" class="btn btn-primary"><i class="fas fa-print"></i> Print Invoice</button>
+            <a href="{{ url_for('index') }}" class="btn btn-outline">Back to Home</a>
+        </div>
+    </div>
+</body>
+</html>

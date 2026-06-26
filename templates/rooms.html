@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% block title %}Rooms{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+    <div class="page-hero-overlay"></div>
+    <div class="container page-hero-content">
+        <h1>Our Rooms & Suites</h1>
+        <p>Luxurious accommodations designed for your comfort</p>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <div class="filter-panel">
+            <form action="{{ url_for('search_availability') if search_mode else url_for('rooms') }}" method="GET" class="filter-form">
+                {% if filters.get('check_in') %}
+                <input type="hidden" name="check_in" value="{{ filters.check_in }}">
+                <input type="hidden" name="check_out" value="{{ filters.check_out }}">
+                {% endif %}
+                <div class="filter-group">
+                    <label>Room Type</label>
+                    <select name="type">
+                        <option value="">All Types</option>
+                        {% for rt in ['Deluxe Room', 'Premium Room', 'Family Suite', 'Luxury Villa'] %}
+                        <option value="{{ rt }}" {% if filters.type == rt %}selected{% endif %}>{{ rt }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>Min Price (₹)</label>
+                    <input type="number" name="min_price" value="{{ filters.min_price or '' }}" placeholder="0">
+                </div>
+                <div class="filter-group">
+                    <label>Max Price (₹)</label>
+                    <input type="number" name="max_price" value="{{ filters.max_price or '' }}" placeholder="50000">
+                </div>
+                <div class="filter-group">
+                    <label>Amenity</label>
+                    <select name="amenity">
+                        <option value="">All</option>
+                        <option value="wifi" {% if filters.amenity == 'wifi' %}selected{% endif %}>Wi-Fi</option>
+                        <option value="pool" {% if filters.amenity == 'pool' %}selected{% endif %}>Pool</option>
+                        <option value="balcony" {% if filters.amenity == 'balcony' %}selected{% endif %}>Balcony</option>
+                        <option value="kitchen" {% if filters.amenity == 'kitchen' %}selected{% endif %}>Kitchen</option>
+                        <option value="butler" {% if filters.amenity == 'butler' %}selected{% endif %}>Butler Service</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-primary"><i class="fas fa-filter"></i> Filter</button>
+            </form>
+        </div>
+
+        {% if search_mode %}
+        <div class="search-results-info">
+            <p><i class="fas fa-info-circle"></i> Showing availability for {{ filters.check_in }} to {{ filters.check_out }}</p>
+        </div>
+        {% endif %}
+
+        <div class="rooms-grid">
+            {% for room in rooms %}
+            {% set room_images = {
+                'Deluxe Room': 'https://images.unsplash.com/photo-1631049307264-da0ec9d70304?w=700&q=80',
+                'Premium Room': 'https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?w=700&q=80',
+                'Family Suite': 'https://images.unsplash.com/photo-1611892440504-42a784e6834f?w=700&q=80',
+                'Luxury Villa': 'https://images.unsplash.com/photo-1613490493576-7fde63acd811?w=700&q=80'
+            } %}
+            <div class="room-card animate-on-scroll">
+                <div class="room-card-image">
+                    <img src="{{ room_images.get(room.room_type, 'https://images.unsplash.com/photo-1631049307264-da0ec9d70304?w=700&q=80') }}" alt="{{ room.room_name }}">
+                    <span class="availability-badge {% if room.availability %}available{% else %}unavailable{% endif %}">
+                        {% if room.availability %}Available{% else %}Unavailable{% endif %}
+                    </span>
+                </div>
+                <div class="room-card-body">
+                    <span class="room-type-tag">{{ room.room_type }}</span>
+                    <h3>{{ room.room_name }}</h3>
+                    <p class="room-desc">{{ room.description }}</p>
+                    <div class="room-features">
+                        {% for feature in room.features.split(', ') %}
+                        <span><i class="fas fa-check"></i> {{ feature }}</span>
+                        {% endfor %}
+                    </div>
+                    <div class="room-card-footer">
+                        <div class="room-price">
+                            <span class="price-label">From</span>
+                            <span class="price-amount">₹{{ "{:,.0f}".format(room.price) }}</span>
+                            <span class="price-period">/night</span>
+                        </div>
+                        {% if room.availability %}
+                        <a href="{{ url_for('booking', room_id=room.room_id) }}" class="btn btn-primary">Book Now</a>
+                        {% else %}
+                        <button class="btn btn-disabled" disabled>Not Available</button>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% else %}
+            <div class="no-results">
+                <i class="fas fa-bed"></i>
+                <h3>No rooms found</h3>
+                <p>Try adjusting your filters or search dates.</p>
+                <a href="{{ url_for('rooms') }}" class="btn btn-outline">View All Rooms</a>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}

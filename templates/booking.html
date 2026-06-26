@@ -1,0 +1,200 @@
+{% extends "base.html" %}
+{% block title %}Book Your Stay{% endblock %}
+
+{% block content %}
+<section class="page-hero page-hero-sm">
+    <div class="page-hero-overlay"></div>
+    <div class="container page-hero-content">
+        <h1>Book Your Stay</h1>
+        <p>Complete the form below to reserve your luxury experience</p>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <form id="bookingForm" class="booking-form" action="{{ url_for('submit_booking') }}" method="POST" novalidate>
+            <!-- Personal Details -->
+            <div class="form-section">
+                <h2><i class="fas fa-user"></i> Personal Details</h2>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="full_name">Full Name <span class="required">*</span></label>
+                        <input type="text" id="full_name" name="full_name" required
+                               value="{{ session.get('customer_name', '') }}">
+                        <span class="error-msg"></span>
+                    </div>
+                    <div class="form-group">
+                        <label for="gender">Gender <span class="required">*</span></label>
+                        <select id="gender" name="gender" required>
+                            <option value="">Select Gender</option>
+                            <option value="Male">Male</option>
+                            <option value="Female">Female</option>
+                            <option value="Other">Other</option>
+                        </select>
+                        <span class="error-msg"></span>
+                    </div>
+                    <div class="form-group">
+                        <label for="dob">Date of Birth <span class="required">*</span></label>
+                        <input type="date" id="dob" name="dob" required>
+                        <span class="error-msg"></span>
+                    </div>
+                    <div class="form-group">
+                        <label for="mobile">Mobile Number <span class="required">*</span></label>
+                        <input type="tel" id="mobile" name="mobile" required placeholder="+91 9876543210">
+                        <span class="error-msg"></span>
+                    </div>
+                    <div class="form-group">
+                        <label for="email">Email Address <span class="required">*</span></label>
+                        <input type="email" id="email" name="email" required placeholder="your@email.com">
+                        <span class="error-msg"></span>
+                    </div>
+                    <div class="form-group full-width">
+                        <label for="address">Address <span class="required">*</span></label>
+                        <input type="text" id="address" name="address" required>
+                        <span class="error-msg"></span>
+                    </div>
+                    <div class="form-group">
+                        <label for="city">City <span class="required">*</span></label>
+                        <input type="text" id="city" name="city" required>
+                        <span class="error-msg"></span>
+                    </div>
+                    <div class="form-group">
+                        <label for="state">State <span class="required">*</span></label>
+                        <input type="text" id="state" name="state" required>
+                        <span class="error-msg"></span>
+                    </div>
+                    <div class="form-group">
+                        <label for="country">Country <span class="required">*</span></label>
+                        <input type="text" id="country" name="country" required value="India">
+                        <span class="error-msg"></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Booking Details -->
+            <div class="form-section">
+                <h2><i class="fas fa-calendar-alt"></i> Booking Details</h2>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="check_in">Check-in Date <span class="required">*</span></label>
+                        <input type="date" id="check_in" name="check_in" required>
+                        <span class="error-msg"></span>
+                    </div>
+                    <div class="form-group">
+                        <label for="check_out">Check-out Date <span class="required">*</span></label>
+                        <input type="date" id="check_out" name="check_out" required>
+                        <span class="error-msg"></span>
+                    </div>
+                    <div class="form-group">
+                        <label for="adults">Number of Adults <span class="required">*</span></label>
+                        <input type="number" id="adults" name="adults" min="1" max="10" value="2" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="children">Number of Children</label>
+                        <input type="number" id="children" name="children" min="0" max="10" value="0">
+                    </div>
+                    <div class="form-group">
+                        <label for="room_id">Room Type <span class="required">*</span></label>
+                        <select id="room_id" name="room_id" required>
+                            <option value="">Select Room</option>
+                            {% for r in rooms %}
+                            <option value="{{ r.room_id }}" data-price="{{ r.price }}"
+                                    {% if room and room.room_id == r.room_id %}selected{% endif %}>
+                                {{ r.room_type }} - ₹{{ "{:,.0f}".format(r.price) }}/night
+                            </option>
+                            {% endfor %}
+                        </select>
+                        <span class="error-msg"></span>
+                    </div>
+                    <div class="form-group">
+                        <label for="num_rooms">Number of Rooms <span class="required">*</span></label>
+                        <input type="number" id="num_rooms" name="num_rooms" min="1" max="5" value="1" required>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Additional Services -->
+            <div class="form-section">
+                <h2><i class="fas fa-concierge-bell"></i> Additional Services</h2>
+                <div class="services-grid">
+                    <label class="service-checkbox">
+                        <input type="checkbox" name="airport_pickup" id="airport_pickup">
+                        <span class="checkmark"></span>
+                        <div>
+                            <strong>Airport Pickup</strong>
+                            <small>₹{{ services.airport_pickup }}</small>
+                        </div>
+                    </label>
+                    <label class="service-checkbox">
+                        <input type="checkbox" name="breakfast" id="breakfast">
+                        <span class="checkmark"></span>
+                        <div>
+                            <strong>Breakfast</strong>
+                            <small>₹{{ services.breakfast }}/day</small>
+                        </div>
+                    </label>
+                    <label class="service-checkbox">
+                        <input type="checkbox" name="pool_access" id="pool_access">
+                        <span class="checkmark"></span>
+                        <div>
+                            <strong>Swimming Pool Access</strong>
+                            <small>₹{{ services.pool_access }}</small>
+                        </div>
+                    </label>
+                    <label class="service-checkbox">
+                        <input type="checkbox" name="spa_service" id="spa_service">
+                        <span class="checkmark"></span>
+                        <div>
+                            <strong>Spa Service</strong>
+                            <small>₹{{ services.spa_service }}</small>
+                        </div>
+                    </label>
+                    <label class="service-checkbox">
+                        <input type="checkbox" name="extra_bed" id="extra_bed">
+                        <span class="checkmark"></span>
+                        <div>
+                            <strong>Extra Bed</strong>
+                            <small>₹{{ services.extra_bed }}/night</small>
+                        </div>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Special Requests -->
+            <div class="form-section">
+                <h2><i class="fas fa-comment-alt"></i> Special Requests</h2>
+                <div class="form-group full-width">
+                    <textarea id="special_requests" name="special_requests" rows="4"
+                              placeholder="Any special requests or preferences..."></textarea>
+                </div>
+            </div>
+
+            <!-- Bill Summary -->
+            <div class="form-section bill-summary" id="billSummary">
+                <h2><i class="fas fa-receipt"></i> Booking Summary</h2>
+                <div class="bill-rows">
+                    <div class="bill-row"><span>Room Rate</span><span id="billRoomRate">₹0</span></div>
+                    <div class="bill-row"><span>Nights</span><span id="billNights">0</span></div>
+                    <div class="bill-row"><span>Additional Services</span><span id="billServices">₹0</span></div>
+                    <div class="bill-row"><span>Subtotal</span><span id="billSubtotal">₹0</span></div>
+                    <div class="bill-row"><span>GST ({{ gst_rate|int }}%)</span><span id="billGst">₹0</span></div>
+                    <div class="bill-row total"><span>Total Amount</span><span id="billTotal">₹0</span></div>
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary btn-lg">
+                    <i class="fas fa-arrow-right"></i> Proceed to Payment
+                </button>
+            </div>
+        </form>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    window.SERVICE_CHARGES = {{ services | tojson }};
+    window.GST_RATE = {{ gst_rate / 100 }};
+</script>
+{% endblock %}

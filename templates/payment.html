@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+{% block title %}Payment{% endblock %}
+
+{% block content %}
+<section class="page-hero page-hero-sm">
+    <div class="page-hero-overlay"></div>
+    <div class="container page-hero-content">
+        <h1>Secure Payment</h1>
+        <p>Complete your booking with our secure payment gateway</p>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container payment-container">
+        <div class="payment-grid">
+            <div class="payment-form-section">
+                <form id="paymentForm" action="{{ url_for('process_payment') }}" method="POST">
+                    <h2><i class="fas fa-credit-card"></i> Payment Method</h2>
+                    <div class="payment-methods">
+                        <label class="payment-method">
+                            <input type="radio" name="payment_method" value="credit_card" checked>
+                            <span><i class="fas fa-credit-card"></i> Credit Card</span>
+                        </label>
+                        <label class="payment-method">
+                            <input type="radio" name="payment_method" value="debit_card">
+                            <span><i class="fas fa-credit-card"></i> Debit Card</span>
+                        </label>
+                        <label class="payment-method">
+                            <input type="radio" name="payment_method" value="upi">
+                            <span><i class="fas fa-mobile-alt"></i> UPI</span>
+                        </label>
+                        <label class="payment-method">
+                            <input type="radio" name="payment_method" value="net_banking">
+                            <span><i class="fas fa-university"></i> Net Banking</span>
+                        </label>
+                    </div>
+
+                    <div id="cardFields" class="payment-fields">
+                        <div class="form-group">
+                            <label for="card_holder">Card Holder Name <span class="required">*</span></label>
+                            <input type="text" id="card_holder" name="card_holder" placeholder="Name on card">
+                        </div>
+                        <div class="form-group">
+                            <label for="card_number">Card Number <span class="required">*</span></label>
+                            <input type="text" id="card_number" name="card_number" placeholder="1234 5678 9012 3456" maxlength="19">
+                        </div>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="expiry">Expiry Date <span class="required">*</span></label>
+                                <input type="text" id="expiry" name="expiry" placeholder="MM/YY" maxlength="5">
+                            </div>
+                            <div class="form-group">
+                                <label for="cvv">CVV <span class="required">*</span></label>
+                                <input type="password" id="cvv" name="cvv" placeholder="***" maxlength="4">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="upiFields" class="payment-fields hidden">
+                        <div class="form-group">
+                            <label for="upi_id">UPI ID <span class="required">*</span></label>
+                            <input type="text" id="upi_id" name="upi_id" placeholder="yourname@upi">
+                        </div>
+                    </div>
+
+                    <div id="netBankingFields" class="payment-fields hidden">
+                        <div class="form-group">
+                            <label for="bank">Select Bank</label>
+                            <select id="bank" name="bank">
+                                <option value="sbi">State Bank of India</option>
+                                <option value="hdfc">HDFC Bank</option>
+                                <option value="icici">ICICI Bank</option>
+                                <option value="axis">Axis Bank</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-lg btn-block">
+                        <i class="fas fa-lock"></i> Pay ₹{{ "{:,.2f}".format(summary.total) }}
+                    </button>
+                </form>
+            </div>
+
+            <div class="payment-summary">
+                <h3>Order Summary</h3>
+                <div class="summary-card">
+                    <div class="summary-row">
+                        <span>Booking ID</span>
+                        <span>#KR{{ booking.booking_id }}</span>
+                    </div>
+                    <div class="summary-row">
+                        <span>Guest</span>
+                        <span>{{ booking.name }}</span>
+                    </div>
+                    <div class="summary-row">
+                        <span>Room</span>
+                        <span>{{ booking.room_name }}</span>
+                    </div>
+                    <div class="summary-row">
+                        <span>Check-in</span>
+                        <span>{{ booking.check_in }}</span>
+                    </div>
+                    <div class="summary-row">
+                        <span>Check-out</span>
+                        <span>{{ booking.check_out }}</span>
+                    </div>
+                    <div class="summary-row">
+                        <span>Nights</span>
+                        <span>{{ summary.nights }}</span>
+                    </div>
+                    <hr>
+                    <div class="summary-row">
+                        <span>Subtotal</span>
+                        <span>₹{{ "{:,.2f}".format(summary.subtotal) }}</span>
+                    </div>
+                    <div class="summary-row">
+                        <span>GST (18%)</span>
+                        <span>₹{{ "{:,.2f}".format(summary.gst) }}</span>
+                    </div>
+                    <div class="summary-row total">
+                        <span>Total</span>
+                        <span>₹{{ "{:,.2f}".format(summary.total) }}</span>
+                    </div>
+                </div>
+                <div class="secure-badge">
+                    <i class="fas fa-shield-alt"></i> 256-bit SSL Encrypted Payment
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    document.querySelectorAll('input[name="payment_method"]').forEach(radio => {
+        radio.addEventListener('change', function() {
+            document.getElementById('cardFields').classList.toggle('hidden', !['credit_card','debit_card'].includes(this.value));
+            document.getElementById('upiFields').classList.toggle('hidden', this.value !== 'upi');
+            document.getElementById('netBankingFields').classList.toggle('hidden', this.value !== 'net_banking');
+        });
+    });
+</script>
+{% endblock %}

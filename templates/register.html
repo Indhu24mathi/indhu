@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Register{% endblock %}
+
+{% block content %}
+<section class="auth-section">
+    <div class="auth-container">
+        <div class="auth-card animate-up">
+            <div class="auth-header">
+                <i class="fas fa-gem"></i>
+                <h1>Create Account</h1>
+                <p>Join Kumari Residency for exclusive benefits</p>
+            </div>
+            <form method="POST" class="auth-form" id="registerForm" novalidate>
+                <div class="form-group">
+                    <label for="name">Full Name <span class="required">*</span></label>
+                    <input type="text" id="name" name="name" required>
+                    <span class="error-msg"></span>
+                </div>
+                <div class="form-group">
+                    <label for="email">Email Address <span class="required">*</span></label>
+                    <input type="email" id="email" name="email" required>
+                    <span class="error-msg"></span>
+                </div>
+                <div class="form-group">
+                    <label for="phone">Mobile Number <span class="required">*</span></label>
+                    <input type="tel" id="phone" name="phone" required placeholder="+91 9876543210">
+                    <span class="error-msg"></span>
+                </div>
+                <div class="form-group">
+                    <label for="password">Password <span class="required">*</span></label>
+                    <input type="password" id="password" name="password" required minlength="6">
+                    <span class="error-msg"></span>
+                </div>
+                <div class="form-group">
+                    <label for="confirm_password">Confirm Password <span class="required">*</span></label>
+                    <input type="password" id="confirm_password" name="confirm_password" required>
+                    <span class="error-msg"></span>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block">Create Account</button>
+            </form>
+            <div class="auth-footer">
+                <p>Already have an account? <a href="{{ url_for('login') }}">Sign In</a></p>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    document.getElementById('registerForm').addEventListener('submit', function(e) {
+        const pw = document.getElementById('password').value;
+        const cpw = document.getElementById('confirm_password').value;
+        if (pw !== cpw) {
+            e.preventDefault();
+            alert('Passwords do not match.');
+        }
+    });
+</script>
+{% endblock %}
